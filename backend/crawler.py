@@ -592,6 +592,12 @@ def run_twitterapi_crawler(
             api_requests_used += 1
             response.raise_for_status()
         except Exception as e:
+            if isinstance(e, requests.HTTPError) and e.response is not None and e.response.status_code == 410:
+                # Let the caller mark the session failed instead of reporting an empty search.
+                raise RuntimeError(
+                    "TwitterAPI.io Advanced Search is no longer available (HTTP 410 Gone). "
+                    "Select a different source."
+                ) from None
             log(f"[ERROR] TwitterAPI.io request failed: {e}")
             break
 
